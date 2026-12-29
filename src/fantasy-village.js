@@ -89,31 +89,30 @@ export function createFantasyVillage({scene,world}) {
   // UI
   const hud=document.createElement('div'); hud.id='fantasy-hud';
   Object.assign(hud.style,{position:'fixed',left:'18px',top:'42px',zIndex:'5',width:'min(310px,42vw)',color:'#fff0d2',font:'14px Georgia,serif',textShadow:'0 2px 7px #140d20',pointerEvents:'none'});
-  hud.innerHTML='<div style="margin-bottom:7px">HP <span id="fv-hp-text">100 / 100</span><div style="height:9px;background:#321f2a;border:1px solid #d8bd91"><div id="fv-hp" style="height:100%;width:100%;background:#bd3f35"></div></div></div><div>Magic Energy <span id="fv-mana-text">100 / 100</span><div style="height:8px;background:#1d2940;border:1px solid #a9bce0"><div id="fv-mana" style="height:100%;width:100%;background:#59a9ed"></div></div></div><div id="fv-boss" style="margin-top:14px;display:none">KURAMA <span id="fv-boss-text">600 / 600</span><div style="height:10px;background:#321f20;border:1px solid #d8bd91"><div id="fv-boss-bar" style="height:100%;width:100%;background:#d45a28"></div></div></div><div id="fv-message" style="margin-top:8px;color:#ffe0a0"></div>';
+  hud.innerHTML='<div style="margin-bottom:7px">HP <span id="fv-hp-text">100 / 100</span><div style="height:9px;background:#321f2a;border:1px solid #d8bd91"><div id="fv-hp" style="height:100%;width:100%;background:#bd3f35"></div></div></div><div>Magic Energy <span id="fv-mana-text">100 / 100</span><div style="height:8px;background:#1d2940;border:1px solid #a9bce0"><div id="fv-mana" style="height:100%;width:100%;background:#59a9ed"></div></div></div><div id="fv-abilities" style="margin-top:8px;font-size:12px;line-height:1.6">Fire: unlocked · Cleave: locked · Singularity: locked</div><div id="fv-boss" style="margin-top:14px;display:none">KURAMA <span id="fv-boss-text">600 / 600</span><div style="height:10px;background:#321f20;border:1px solid #d8bd91"><div id="fv-boss-bar" style="height:100%;width:100%;background:#d45a28"></div></div></div><div id="fv-message" style="margin-top:8px;color:#ffe0a0"></div>';
   document.body.appendChild(hud);
   const owner=document.createElement('div');owner.textContent='Owner: Behruz Qosimov';
   Object.assign(owner.style,{position:'fixed',top:'14px',left:'18px',zIndex:'5',color:'#f4dca6',font:'15px Georgia,serif',textShadow:'0 2px 8px #160f20',pointerEvents:'none'});
   document.body.appendChild(owner);
   const hpEl=hud.querySelector('#fv-hp'),manaEl=hud.querySelector('#fv-mana'),hpText=hud.querySelector('#fv-hp-text'),manaText=hud.querySelector('#fv-mana-text');
-  const bossBox=hud.querySelector('#fv-boss'),bossBar=hud.querySelector('#fv-boss-bar'),bossText=hud.querySelector('#fv-boss-text'),message=hud.querySelector('#fv-message');
+  const bossBox=hud.querySelector('#fv-boss'),bossBar=hud.querySelector('#fv-boss-bar'),bossText=hud.querySelector('#fv-boss-text'),message=hud.querySelector('#fv-message'),abilities=hud.querySelector('#fv-abilities');
   const raycaster=new THREE.Raycaster(),center=new THREE.Vector2(0,0),tmp=new THREE.Vector3();
   const attackRing=new THREE.Mesh(new THREE.RingGeometry(1,1.3,48),new THREE.MeshBasicMaterial({color:'#ff5b32',transparent:true,opacity:.75,side:THREE.DoubleSide}));
   attackRing.rotation.x=-Math.PI/2;attackRing.visible=false;scene.add(attackRing);
-  const state={hp:100,mana:100,bossHp:600,awake:false,defeated:false,wasHolding:false,attackWait:4,attackPhase:0,attackName:'',ringTime:0,tailT:0,wasHit:false,fireCooldown:0};
+  const state={hp:100,mana:100,bossHp:600,awake:false,defeated:false,wasHolding:false,attackWait:4,attackPhase:0,attackName:'',ringTime:0,tailT:0,wasHit:false};
   function hitBoss(camera,cast) {
     raycaster.setFromCamera(center,camera);
     const hits=raycaster.intersectObject(kurama,true);
     if(hits.length && hits[0].distance<65) {
       state.awake=true;state.bossHp=Math.max(0,state.bossHp-(18+cast.charge*14));
-      state.wasHit=true;state.fireCooldown=.3;message.textContent='Kurama zarar ko‘rdi!';
+      state.wasHit=true;message.textContent='Kurama zarar ko‘rdi!';
       if(state.bossHp===0){state.defeated=true;message.textContent='Kurama mag‘lub! Cleave va Singularity ochildi.';}
     } else if(!state.awake) message.textContent='Kurama hali uyg‘onmadi.';
   }
   function update(dt,walker,camera,cast) {
     state.mana=Math.min(100,state.mana+dt*8);
-    state.fireCooldown=Math.max(0,state.fireCooldown-dt);
-    if(cast) {
-      if(state.wasHolding && !cast.holding && cast.key==='fire' && state.fireCooldown<=.25) hitBoss(camera,cast);
+        if(cast) {
+      if(state.wasHolding && !cast.holding && cast.key==='fire') hitBoss(camera,cast);
       state.wasHolding=cast.holding;
     }
     state.tailT+=dt;
@@ -146,6 +145,9 @@ export function createFantasyVillage({scene,world}) {
     hpEl.style.width=state.hp+'%';hpText.textContent=Math.ceil(state.hp)+' / 100';
     manaEl.style.width=state.mana+'%';manaText.textContent=Math.ceil(state.mana)+' / 100';
     if(state.awake){bossText.textContent=Math.ceil(state.bossHp)+' / 600';bossBar.style.width=(state.bossHp/6)+'%';}
+    abilities.textContent=state.defeated?'Fire: unlocked · Cleave: unlocked · Singularity: unlocked':'Fire: unlocked · Cleave: locked · Singularity: locked';
   }
-  return {group,kurama,state,update,get defeated(){return state.defeated;},dispose(){scene.remove(group,rain,attackRing);hud.remove();owner.remove();}};
+  const costs={fire:8,frost:5,wind:6,growth:5,explosion:18,singularity:20,tornado:16,time:12,cleave:20};
+  function spendMana(key){const cost=costs[key]??6;if(state.mana<cost){message.textContent='Magic Energy yetarli emas!';return false;}state.mana-=cost;return true;}
+  return {group,kurama,state,update,spendMana,get defeated(){return state.defeated;},dispose(){scene.remove(group,rain,attackRing);hud.remove();owner.remove();}};
 }
