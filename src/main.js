@@ -39,6 +39,7 @@ import { createMusic } from './music.js';
 import { glyph, kindOf, padNow, KINDS } from './pads.js';
 import { createCleave } from './cleave.js';
 import { createGiant } from './giant.js';
+import { createFantasyVillage } from './fantasy-village.js';
 
 const q = new URLSearchParams(location.search);
 const capture = q.has('capture'), testing = q.has('patch-test');
@@ -116,6 +117,7 @@ lap('world');
 say('Taking up the staff');
 await turn();
 const walker = new Walker(world);
+const fantasyVillage = createFantasyVillage({ scene, world });
 const staff = q.has('nostaff') ? null : createStaff({ air, atlas: world.atlas });
 if (staff) { staff.resize(innerWidth / innerHeight); fitting.push(() => staff.resize(innerWidth / innerHeight)); }
 // Wizards: the figure every player is seen as. One is your own, seen only when the view is from behind him (V);
