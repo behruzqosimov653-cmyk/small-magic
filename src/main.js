@@ -173,7 +173,7 @@ fitting.push(() => time.resize(innerHeight * renderer.getPixelRatio()));
 const cutTip = document.getElementById('cut-tip');
 const giant = staff && !duelling && COLOSSUS ? createGiant({ air, world, ruin, fx, scene, wizards, heard: (what, o) => sound?.cue(what, o) }) : null;
 const cleave = staff && !duelling ? createCleave({ air, world, ruin, fx, scene, camera, heard: (what, o) => sound?.cue(what, o) }) : null;
-const spells = staff && !duelling ? createSpells({ world, air, fx, fire, staff, beam, ruin, blast, hole, twister, time, cleave, giant, camera, walker, dom: renderer.domElement, onSelect: (i) => spellsBar.select(i) }) : null;
+const spells = staff && !duelling ? createSpells({ world, air, fx, fire, staff, beam, ruin, blast, hole, twister, time, cleave, giant, camera, walker, dom: renderer.domElement, onSelect: (i) => spellsBar.select(i), isLocked: (key) => !fantasyVillage.defeated && (key === 'cleave' || key === 'singularity') }) : null;
 spellsBar.select(spells?.selected ?? 0);
 fitting.push(() => post.resize());
 lap('staff');
@@ -333,6 +333,7 @@ function tick(dt) {
   // (what the Cleave cut off the land: hung by the clock on the wall, slid by the world's)
   world.slide?.(dt * pace, dt, fx, ruin?.heave);
   if (spells) spells.update(dt * pace, dt); else { blast.update(dt * pace, dt, camera.position); hole.update(dt * pace, dt, camera.position); twister.update(dt * pace, dt, camera.position); }
+  fantasyVillage.update(dt * pace, walker, camera, spells?.cast);
   fire.step(dt * pace, camera.position);
   // (what the Cleave's blast throws is not slowed by the Cleave's own slowing of the world: by everything else, it is)
   { const cp = cleave?.pace ?? 1; fx.update(dt * pace - time.went, cp > 0.02 ? (dt * pace) / cp - time.went : dt * pace - time.went); }
@@ -361,7 +362,7 @@ function tick(dt) {
 // (the measuring tools were written for a figure seen from behind: these are the same handles on one seen from within)
 const head = new THREE.Vector3();
 const lab = window.lab = {
-  giant, THREE, camera, input, post, renderer, scene, timings, world, walker, clock, air, fx, fire, flames, spells, ruin, blast, hole, twister, time, wizard: other, me, drill, duel, net, set third(v) { third = Boolean(v); }, get third() { return third; }, way: world.way, heightAt: world.ground, ground: world.ground, counts: world.counts,
+  giant, fantasyVillage, THREE, camera, input, post, renderer, scene, timings, world, walker, clock, air, fx, fire, flames, spells, ruin, blast, hole, twister, time, wizard: other, me, drill, duel, net, set third(v) { third = Boolean(v); }, get third() { return third; }, way: world.way, heightAt: world.ground, ground: world.ground, counts: world.counts,
   player: walker,
   follow: { get yaw() { return walker.yaw; }, set yaw(v) { walker.yaw = v; }, get pitch() { return walker.pitch; }, set pitch(v) { walker.pitch = v; }, want: 0, distance: 0, pivot: new THREE.Vector3() },
   doll: { man: { bones: { Head: { getWorldPosition: (v) => v.copy(walker.feet).setY(walker.feet.y + 1.66) } } } },
