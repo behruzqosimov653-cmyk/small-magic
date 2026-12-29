@@ -104,13 +104,13 @@ export function createFantasyVillage({scene,world}) {
   const flame=new THREE.Mesh(new THREE.SphereGeometry(1.2,20,16),new THREE.MeshStandardMaterial({color:'#ff6a19',emissive:'#ff3b08',emissiveIntensity:2.2,roughness:.25}));
   flame.visible=false; scene.add(flame);
 
-  const state={hp:100,mana:100,bossHp:360,bossMax:360,awake:false,defeated:false,wasHolding:false,time:0,attackWait:3.8,attackIndex:0,attack:null,hitFlash:0};
-  function hitBoss(camera,cast) {
+  const state={hp:100,mana:100,bossHp:360,bossMax:360,awake:false,defeated:false,wasHolding:false,heldCharge:0,time:0,attackWait:3.8,attackIndex:0,attack:null,hitFlash:0};
+  function hitBoss(camera,charge) {
     raycaster.setFromCamera(center,camera);
     const hits=raycaster.intersectObject(boss.root,true);
     if(hits.length && hits[0].distance<75) {
       state.awake=true;
-      state.bossHp=Math.max(0,state.bossHp-(22+cast.charge*18));
+      state.bossHp=Math.max(0,state.bossHp-(22+charge*18));
       state.hitFlash=.24;
       message.textContent='Kuramaga zarba tegdi!';
       if(state.bossHp===0) {
@@ -155,7 +155,8 @@ export function createFantasyVillage({scene,world}) {
   function update(dt,walker,camera,cast) {
     state.time+=dt; state.mana=Math.min(100,state.mana+dt*9);
     if(cast) {
-      if(state.wasHolding&&!cast.holding&&cast.key==='fire'&&!state.defeated) hitBoss(camera,cast);
+      if(state.wasHolding&&!cast.holding&&cast.key==='fire'&&!state.defeated) hitBoss(camera,state.heldCharge);
+      if(cast.holding&&cast.key==='fire') state.heldCharge=cast.charge;
       state.wasHolding=cast.holding;
     } else state.wasHolding=false;
 
